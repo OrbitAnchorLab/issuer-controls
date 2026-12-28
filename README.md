@@ -18,6 +18,14 @@ The last command should produce no differences. Use a fresh filename for each ca
 
 Use `--mainnet` for read-only access to the public Stellar network. Without a network option the command reads stdin. Snapshots do not record the network, so keep the network name in your filename.
 
+## Inventory assets by issuer
+
+```sh
+stellar-issuer-controls --by-issuer < example.json
+```
+
+USD issued by A and USD issued by B appear in separate groups. Each issuer has a sorted code list, a sum of authorized trustlines and the enabled flags for each code. An account holding multiple assets can contribute multiple trustlines. Repeated identical observations of an asset count once. A partial page may omit other assets from the same issuer. Use the default per-asset mode for baseline comparisons.
+
 ## Python integration
 
 ```python

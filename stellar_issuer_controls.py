@@ -80,6 +80,19 @@ def compare(before, after):
     }
 
 
+def by_issuer(assets):
+    groups = {}
+    for key, item in sorted(assets.items()):
+        code, issuer = key.split(":", 1)
+        group = groups.setdefault(
+            issuer, {"codes": [], "authorized": 0, "enabled_by_code": {}}
+        )
+        group["codes"].append(code)
+        group["authorized"] += item["authorized"]
+        group["enabled_by_code"][code] = item["enabled"]
+    return groups
+
+
 def fetch(url):
     with urlopen(url, timeout=20) as response:
         return json.load(response)
@@ -87,7 +100,7 @@ def fetch(url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="%(prog)s 0.1.0")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.2.0")
     parser.add_argument(
         "--save-input", metavar="PATH", help="write replayable input JSON to a new file"
     )
@@ -113,7 +126,15 @@ def main():
         default=None,
         help="fetch 1 to 20 Horizon pages of up to 100 records each",
     )
+    parser.add_argument(
+        "--by-issuer",
+        action="store_true",
+        help="group authorized trustlines and asset codes by issuer",
+    )
     args = parser.parse_args()
+    if args.baseline and args.by_issuer:
+        parser.error("use --baseline and --by-issuer separately")
+
     if args.pages is not None and (
         not (args.testnet or args.mainnet) or not 1 <= args.pages <= 20
     ):
@@ -130,6 +151,8 @@ def main():
             else json.load(sys.stdin)
         )
         result = analyze(data)
+        if args.by_issuer:
+            result = by_issuer(result)
         if args.baseline:
             with open(args.baseline, encoding="utf-8") as stream:
                 result = compare(analyze(json.load(stream)), result)

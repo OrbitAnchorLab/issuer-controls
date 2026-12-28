@@ -104,6 +104,37 @@ For USD:A the required flag switches off, the revocable flag switches on and aut
 
 Use snapshots with the same network and coverage. An asset missing from a page may still exist. Only enabled flags are tracked, so an omitted flag and a false flag look alike. Conflicting observations of one asset in a single input are rejected.
 
+## Audit trustline authorization states
+
+Use `--trustline-states` for a single-snapshot, per-asset breakdown of `authorized`, `unauthorized`, and `authorized_to_maintain_liabilities` counts. These are trustline counts, not distinct holder counts. Explicit zeroes are preserved; an absent count is unknown, and `total` is null if any state is unknown. Asset keys retain both code and issuer.
+
+```sh
+python3 report.py --trustline-states < trustline-states.json
+```
+
+USD:A has 7 authorized, 2 unauthorized and 1 authorized-to-maintain-liabilities trustline, for a total of 10. USD:B is the same code from another issuer; its explicit zero authorized count is retained, while the omitted unauthorized count makes the total unknown.
+
+```json
+{
+  "USD:A": {
+    "authorized": 7,
+    "authorized_to_maintain_liabilities": 1,
+    "enabled": [],
+    "total": 10,
+    "unauthorized": 2
+  },
+  "USD:B": {
+    "authorized": 0,
+    "authorized_to_maintain_liabilities": 3,
+    "enabled": [],
+    "total": null,
+    "unauthorized": null
+  }
+}
+```
+
+The mode is a single-snapshot inventory and does not change baseline or flag comparison behavior.
+
 ## Read Stellar Testnet
 
 ```sh

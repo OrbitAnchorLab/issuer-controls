@@ -104,6 +104,34 @@ For USD:A the required flag switches off, the revocable flag switches on and aut
 
 Use snapshots with the same network and coverage. An asset missing from a page may still exist. Only enabled flags are tracked, so an omitted flag and a false flag look alike. Conflicting observations of one asset in a single input are rejected.
 
+## Compare partial issuer flag exports
+
+Use `--partial` with `--baseline` when snapshots may omit flag names. A flag is enabled or disabled only when it is present in both snapshots. Names present on just one side are listed separately in `flags_missing_before` or `flags_missing_after`; a false flag absent from the other snapshot is not reported as disabled. Asset identity continues to include both code and issuer.
+
+```sh
+python3 report.py --partial --baseline partial-baseline.json < workflow.json
+```
+
+In this sample, `auth_required` is disabled on USD:A, `auth_revocable` is newly observed, and `auth_immutable` was false in the baseline but is absent from the later export. USD:B and USD:C remain separate because their issuers differ.
+
+```json
+{
+  "changed": {
+    "USD:A": {
+      "authorized_delta": -1,
+      "disabled": ["auth_required"],
+      "enabled": [],
+      "flags_missing_after": ["auth_immutable"],
+      "flags_missing_before": ["auth_revocable"]
+    }
+  },
+  "only_after": ["USD:C"],
+  "only_before": ["USD:B"]
+}
+```
+
+Without `--partial`, baseline comparisons keep their existing behavior and output. Partial mode requires a baseline and cannot be combined with `--by-issuer`.
+
 ## Read Stellar Testnet
 
 ```sh

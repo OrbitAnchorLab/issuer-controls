@@ -66,6 +66,28 @@ class WorkflowTests(unittest.TestCase):
             },
         )
 
+    def test_partial_flag_comparison(self):
+        self.data = json.loads(Path("workflow.json").read_text())
+        result = self.cli("--partial", "--baseline", "partial-baseline.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        comparison = json.loads(result.stdout)
+        self.assertEqual(
+            comparison,
+            {
+                "changed": {
+                    "USD:A": {
+                        "enabled": [],
+                        "disabled": ["auth_required"],
+                        "authorized_delta": -1,
+                        "flags_missing_before": ["auth_revocable"],
+                        "flags_missing_after": ["auth_immutable"],
+                    }
+                },
+                "only_before": ["USD:B"],
+                "only_after": ["USD:C"],
+            },
+        )
+
     def test_conflicting_snapshots(self):
         self.rows.append(dict(self.rows[0], flags={}))
         with self.assertRaises(ValueError):

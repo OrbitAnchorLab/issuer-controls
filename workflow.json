@@ -1,0 +1,27 @@
+{
+  "_embedded": {
+    "records": [
+      {
+        "asset_code": "USD",
+        "asset_issuer": "A",
+        "flags": {
+          "auth_required": false,
+          "auth_revocable": true
+        },
+        "accounts": {
+          "authorized": 1
+        }
+      },
+      {
+        "asset_code": "USD",
+        "asset_issuer": "C",
+        "flags": {
+          "auth_required": false
+        },
+        "accounts": {
+          "authorized": 2
+        }
+      }
+    ]
+  }
+}

@@ -2,40 +2,75 @@
 
 Inventory active issuer flags and authorized trustline counts for each issued asset. Flags describe capabilities and do not establish issuer trustworthiness.
 
-## Run
+## Try it offline
 
-Use Python 3.11 or newer. No installation or keys are needed.
+Use Python 3.11 or newer with the standard library. Run from the repository root. The sample identifiers are synthetic.
 
 ```sh
 python3 report.py < example.json
-python3 report.py --testnet
-python3 -m unittest
 ```
-
-The live command reads a single response from [assets](https://horizon-testnet.stellar.org/assets?order=desc&limit=100).
-For offline analysis pipe a Horizon JSON response into standard input.
-Use a single network and avoid overlapping records. No pagination or deduplication is performed.
-
-## Example output
 
 ```json
 {
   "USD:A": {
+    "authorized": 2,
     "enabled": [
       "auth_required"
-    ],
-    "authorized": 2
+    ]
   },
   "USD:B": {
-    "enabled": [],
-    "authorized": 2
+    "authorized": 2,
+    "enabled": []
   }
 }
 ```
 
-## Contributing
+## Compare issuer controls and authorized trustline counts
 
-Include a minimal synthetic Horizon fixture and a regression test with each behavior change.
-Keep tests offline and avoid including private customer data.
+```sh
+python3 report.py --baseline example.json < workflow.json
+```
 
-Licensed under Apache-2.0.
+For USD:A the required flag switches off, the revocable flag switches on and authorized trustlines decrease by one. USD:B appears only in the earlier sample. USD:C appears only in the later one.
+
+```json
+{
+  "changed": {
+    "USD:A": {
+      "authorized_delta": -1,
+      "disabled": [
+        "auth_required"
+      ],
+      "enabled": [
+        "auth_revocable"
+      ]
+    }
+  },
+  "only_after": [
+    "USD:C"
+  ],
+  "only_before": [
+    "USD:B"
+  ]
+}
+```
+
+Use snapshots with the same network and coverage. An asset missing from a page may still exist. Only enabled flags are tracked, so an omitted flag and a false flag look alike. Conflicting observations of one asset in a single input are rejected.
+
+## Read Stellar Testnet
+
+```sh
+python3 report.py --testnet --pages 2
+```
+
+[Inspect the raw Horizon response](https://horizon-testnet.stellar.org/assets?order=desc&limit=100). The offline command expects the same JSON structure. Save the raw response to replay an observation later. Report output has a different structure.
+
+Live reads default to one page. Use `--pages N` with Testnet for 1 to 20 pages, each containing up to 100 rows. The last paging token selects the next page. An empty page stops the scan. Pages can change during collection.
+
+The CLI writes JSON to stdout. Input and network errors return status 1 with a diagnostic on stderr. Invalid command options return status 2. The tool reads public data and never needs a wallet or signing key.
+
+## Development
+
+Run `python3 -m unittest -v` for the offline suite. See [contributing](CONTRIBUTING.md) for a project idea and how to report an unexpected result.
+
+Licensed under [Apache-2.0](LICENSE).

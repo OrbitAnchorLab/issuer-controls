@@ -2,6 +2,18 @@
 
 Inventory active issuer flags and authorized trustline counts for each issued asset. Flags describe capabilities and do not establish issuer trustworthiness.
 
+## Compare two USD issuers
+
+[Try the interactive demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) · [Contributor task](https://github.com/OrbitAnchorLab/issuer-controls/issues/1)
+
+BANK has 15 authorized trustlines across EUR and USD. The four USD trustlines at TRUST belong to a different issuer.
+
+Choose **Download JSON** in the demo. From this repository, run the following with the downloaded file in your current directory. This example uses synthetic records and requires only Python 3.11 or newer.
+
+```sh
+python3 report.py --by-issuer < issuer-controls-demo.snapshot.json
+```
+
 ## Install the preview
 
 From a source checkout on Python 3.11 or newer, run these commands in a virtual environment. The installed command has no runtime dependencies beyond Python.

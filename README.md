@@ -4,7 +4,7 @@ Inventory active issuer flags and authorized trustline counts for each issued as
 
 ## Compare two USD issuers
 
-[Try the interactive demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) · [Contributor task](https://github.com/OrbitAnchorLab/issuer-controls/issues/1)
+[Try the interactive demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) · [Open issues](https://github.com/OrbitAnchorLab/issuer-controls/issues)
 
 BANK has 15 authorized trustlines across EUR and USD. The four USD trustlines at TRUST belong to a different issuer.
 

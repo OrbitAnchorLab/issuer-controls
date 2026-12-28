@@ -2,6 +2,33 @@
 
 Inventory active issuer flags and authorized trustline counts for each issued asset. Flags describe capabilities and do not establish issuer trustworthiness.
 
+## Install the preview
+
+From a source checkout on Python 3.11 or newer, run these commands in a virtual environment. The installed command has no runtime dependencies beyond Python.
+
+```sh
+python -m pip install .
+stellar-issuer-controls --version
+stellar-issuer-controls --testnet --save-input testnet.snapshot.json > first.json
+stellar-issuer-controls < testnet.snapshot.json > replay.json
+diff -u first.json replay.json
+```
+
+The last command should produce no differences. Use a fresh filename for each capture. The CLI refuses to replace an existing snapshot. A snapshot contains the input to the analysis, including any identifiers in the response. Keep it private when processing customer data.
+
+Use `--mainnet` for read-only access to the public Stellar network. Without a network option the command reads stdin. Snapshots do not record the network, so keep the network name in your filename.
+
+## Python integration
+
+```python
+import json
+from pathlib import Path
+from stellar_issuer_controls import analyze
+
+snapshot = json.loads(Path("testnet.snapshot.json").read_text())
+print(analyze(snapshot))
+```
+
 ## Try it offline
 
 Use Python 3.11 or newer with the standard library. Run from the repository root. The sample identifiers are synthetic.
@@ -65,7 +92,7 @@ python3 report.py --testnet --pages 2
 
 [Inspect the raw Horizon response](https://horizon-testnet.stellar.org/assets?order=desc&limit=100). The offline command expects the same JSON structure. Save the raw response to replay an observation later. Report output has a different structure.
 
-Live reads default to one page. Use `--pages N` with Testnet for 1 to 20 pages, each containing up to 100 rows. The last paging token selects the next page. An empty page stops the scan. Pages can change during collection.
+Live reads default to one page. Use `--pages N` with either network for 1 to 20 pages, each containing up to 100 rows. The last paging token selects the next page. An empty page stops the scan. Pages can change during collection.
 
 The CLI writes JSON to stdout. Input and network errors return status 1 with a diagnostic on stderr. Invalid command options return status 2. The tool reads public data and never needs a wallet or signing key.
 

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stellar-issuer-controls"
+version = "0.1.0"
+description = "Inventory active issuer flags and authorized trustline counts for each issued asset."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.scripts]
+stellar-issuer-controls = "stellar_issuer_controls:main"
+
+[project.urls]
+Repository = "https://github.com/OrbitAnchorLab/issuer-controls"
+Issues = "https://github.com/OrbitAnchorLab/issuer-controls/issues"
+
+[tool.setuptools]
+py-modules = ["stellar_issuer_controls"]

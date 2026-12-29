@@ -1,12 +1,8 @@
 # Contributing to issuer-controls
 
-## Distinguish unknown issuer flags from disabled controls
+## Find an open task
 
-A partial export can omit a flag and create a misleading apparent policy change. Add an explicit comparison mode for incomplete observations.
-
-Compare a flag only when present on both sides. Report missing names separately. Cover false versus absent, newly introduced flag names and assets with the same code but different issuers.
-
-Check [open issues](https://github.com/OrbitAnchorLab/issuer-controls/issues) for current work. Other use cases are welcome.
+Browse [open issues](https://github.com/OrbitAnchorLab/issuer-controls/issues). Check for linked pull requests and recent discussion before starting. If you plan to work on an issue, describe your approach there so contributors can coordinate. To suggest a new feature, include a concrete Stellar workflow and a small synthetic example.
 
 ## Reproduce a problem
 
@@ -23,7 +19,7 @@ python3 -m unittest -v
 python3 report.py < example.json
 ```
 
-[Try the demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) and compare it with the [first example in the README](README.md). See [issue #1](https://github.com/OrbitAnchorLab/issuer-controls/issues/1) for the task status and discussion. If you plan to work on it, share your approach there so other contributors can coordinate.
+[Try the demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) and compare it with the [first example in the README](README.md).
 
 ## Submit a change
 

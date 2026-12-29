@@ -4,7 +4,7 @@ Inventory active issuer flags and authorized trustline counts for each issued as
 
 ## Compare two USD issuers
 
-[Try the interactive demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) · [Contributor task](https://github.com/OrbitAnchorLab/issuer-controls/issues/1)
+[Try the interactive demo](https://orbitanchorlab.github.io/.github/#demo/issuer-controls) · [Open issues](https://github.com/OrbitAnchorLab/issuer-controls/issues)
 
 BANK has 15 authorized trustlines across EUR and USD. The four USD trustlines at TRUST belong to a different issuer.
 
@@ -106,13 +106,13 @@ Use snapshots with the same network and coverage. An asset missing from a page m
 
 ## Audit trustline authorization states
 
-Use `--trustline-states` for a single-snapshot, per-asset breakdown of `authorized`, `unauthorized`, and `authorized_to_maintain_liabilities` counts. These are trustline counts, not distinct holder counts. Explicit zeroes are preserved; an absent count is unknown, and `total` is null if any state is unknown. Asset keys retain both code and issuer.
+Use `--trustline-states` for a single-snapshot, per-asset breakdown of `authorized`, `unauthorized`, and `authorized_to_maintain_liabilities` counts. One holder can have multiple trustlines. Explicit zeroes are preserved. An absent count is unknown, and `total` is null if any state is unknown. Asset keys retain both code and issuer.
 
 ```sh
 python3 report.py --trustline-states < trustline-states.json
 ```
 
-USD:A has 7 authorized, 2 unauthorized and 1 authorized-to-maintain-liabilities trustline, for a total of 10. USD:B is the same code from another issuer; its explicit zero authorized count is retained, while the omitted unauthorized count makes the total unknown.
+USD:A has 7 authorized, 2 unauthorized and 1 authorized-to-maintain-liabilities trustline, for a total of 10. USD:B is the same code from another issuer. Its explicit zero authorized count is retained, while the omitted unauthorized count makes the total unknown.
 
 ```json
 {
@@ -133,7 +133,35 @@ USD:A has 7 authorized, 2 unauthorized and 1 authorized-to-maintain-liabilities 
 }
 ```
 
-The mode is a single-snapshot inventory and does not change baseline or flag comparison behavior.
+Use this mode separately from `--baseline`, `--partial` and `--by-issuer`.
+
+## Compare partial issuer flag exports
+
+Use `--partial` with `--baseline` when snapshots may omit flag names. A flag is enabled or disabled only when it is present in both snapshots. Names present on just one side are listed separately in `flags_missing_before` or `flags_missing_after`; a false flag absent from the other snapshot is not reported as disabled. Asset identity continues to include both code and issuer.
+
+```sh
+python3 report.py --partial --baseline partial-baseline.json < workflow.json
+```
+
+In this sample, `auth_required` is disabled on USD:A, `auth_revocable` is newly observed, and `auth_immutable` was false in the baseline but is absent from the later export. USD:B and USD:C remain separate because their issuers differ.
+
+```json
+{
+  "changed": {
+    "USD:A": {
+      "authorized_delta": -1,
+      "disabled": ["auth_required"],
+      "enabled": [],
+      "flags_missing_after": ["auth_immutable"],
+      "flags_missing_before": ["auth_revocable"]
+    }
+  },
+  "only_after": ["USD:C"],
+  "only_before": ["USD:B"]
+}
+```
+
+Without `--partial`, baseline comparisons keep their existing behavior and output. Partial mode requires a baseline and cannot be combined with `--by-issuer`.
 
 ## Read Stellar Testnet
 

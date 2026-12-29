@@ -1,3 +1,4 @@
 include example.json report.py test*.py CONTRIBUTING.md
 include workflow.json
+include partial-baseline.json
 include trustline-states.json

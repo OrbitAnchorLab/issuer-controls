@@ -44,7 +44,7 @@ def natural(value):
     return int(value)
 
 
-def analyze(data, partial=False):
+def analyze(data, partial=False, *, trustline_states=False):
     assets = {}
     for row in records(data):
         key = row["asset_code"] + ":" + row["asset_issuer"]
@@ -53,10 +53,28 @@ def analyze(data, partial=False):
             type(v) is bool for v in flags.values()
         ):
             raise ValueError("expected boolean issuer flags")
-        item = {
-            "enabled": sorted(k for k, v in flags.items() if v),
-            "authorized": natural(row["accounts"]["authorized"]),
-        }
+        accounts = row["accounts"]
+        if not isinstance(accounts, dict):
+            raise ValueError("expected issuer account counts")
+        item = {"enabled": sorted(k for k, v in flags.items() if v)}
+        if trustline_states:
+            count_names = (
+                "authorized",
+                "unauthorized",
+                "authorized_to_maintain_liabilities",
+            )
+            counts = {
+                name: natural(accounts[name]) if name in accounts else None
+                for name in count_names
+            }
+            item.update(counts)
+            item["total"] = (
+                sum(counts.values())
+                if all(count is not None for count in counts.values())
+                else None
+            )
+        else:
+            item["authorized"] = natural(accounts["authorized"])
         if partial:
             item["flags"] = flags.copy()
         if key in assets and assets[key] != item:
@@ -162,9 +180,18 @@ def main():
         action="store_true",
         help="group authorized trustlines and asset codes by issuer",
     )
+    parser.add_argument(
+        "--trustline-states",
+        action="store_true",
+        help="report per-asset counts for each trustline authorization state",
+    )
     args = parser.parse_args()
     if args.baseline and args.by_issuer:
         parser.error("use --baseline and --by-issuer separately")
+    if args.trustline_states and args.baseline:
+        parser.error("--trustline-states is a single-snapshot report")
+    if args.trustline_states and args.by_issuer:
+        parser.error("--trustline-states and --by-issuer cannot be combined")
     if args.partial and not args.baseline:
         parser.error("--partial requires --baseline")
     if args.partial and args.by_issuer:
@@ -185,7 +212,9 @@ def main():
             if args.testnet or args.mainnet
             else json.load(sys.stdin)
         )
-        result = analyze(data, partial=args.partial)
+        result = analyze(
+            data, partial=args.partial, trustline_states=args.trustline_states
+        )
         if args.by_issuer:
             result = by_issuer(result)
         if args.baseline:

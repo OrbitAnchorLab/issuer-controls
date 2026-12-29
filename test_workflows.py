@@ -66,6 +66,61 @@ class WorkflowTests(unittest.TestCase):
             },
         )
 
+    def test_trustline_state_counts_preserve_zero_and_unknown(self):
+        self.data = json.loads(Path("trustline-states.json").read_text())
+        self.assertNotIn("unauthorized", report.analyze(self.data)["USD:A"])
+
+        result = self.cli("--trustline-states")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            json.loads(result.stdout),
+            {
+                "USD:A": {
+                    "enabled": [],
+                    "authorized": 7,
+                    "unauthorized": 2,
+                    "authorized_to_maintain_liabilities": 1,
+                    "total": 10,
+                },
+                "USD:B": {
+                    "enabled": [],
+                    "authorized": 0,
+                    "unauthorized": None,
+                    "authorized_to_maintain_liabilities": 3,
+                    "total": None,
+                },
+            },
+        )
+
+    def test_trustline_state_duplicates_and_count_validation(self):
+        self.data = json.loads(Path("trustline-states.json").read_text())
+        self.rows = self.data["_embedded"]["records"]
+        row = self.rows[0]
+        self.rows.append(dict(row, accounts=dict(row["accounts"])))
+        self.assertEqual(
+            report.analyze(self.data, trustline_states=True)["USD:A"]["total"], 10
+        )
+        self.rows[-1]["accounts"]["unauthorized"] = 4
+        with self.assertRaisesRegex(ValueError, "conflicting observations"):
+            report.analyze(self.data, trustline_states=True)
+
+        for value in ("-1", 1.5):
+            invalid = json.loads(Path("trustline-states.json").read_text())
+            invalid["_embedded"]["records"][0]["accounts"]["unauthorized"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                report.analyze(invalid, trustline_states=True)
+
+    def test_trustline_states_excludes_grouping_and_comparison(self):
+        for options in (
+            ("--by-issuer",),
+            ("--baseline", "example.json"),
+            ("--partial", "--baseline", "partial-baseline.json"),
+        ):
+            with self.subTest(options=options):
+                result = self.cli("--trustline-states", *options)
+                self.assertEqual(result.returncode, 2)
+                self.assertFalse(result.stdout)
+
     def test_partial_flag_comparison(self):
         self.data = json.loads(Path("workflow.json").read_text())
         result = self.cli("--partial", "--baseline", "partial-baseline.json")
